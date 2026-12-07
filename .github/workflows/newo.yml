@@ -1,0 +1,83 @@
+# Newo'yu bilgisayar kapalıyken de GitHub'ın sunucularında çalıştırır.
+# Her 30 dakikada bir "tek tur" çalışır: zamanı geldiyse kaynakları tarar (~saatte bir),
+# zamanı gelen raporu gönderir ve kapanır. Newo'nun hafızası (hangi haberleri gördüğü)
+# "newo-veri" adlı ayrı bir dalda saklanır.
+name: Newo
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"   # GitHub saati UTC'dir; Newo'nun kendi saati aşağıda Türkiye'ye ayarlı
+  workflow_dispatch:          # Actions sekmesinden "Run workflow" ile elle çalıştırmak için
+    inputs:
+      komut:
+        description: "Ne yapılsın?"
+        type: choice
+        default: tek-tur
+        options:
+          - tek-tur
+          - test-kaynaklar
+          - test-yapay-zeka
+          - test-telegram
+          - test-eposta
+          - rapor
+
+permissions:
+  contents: write             # hafızayı "newo-veri" dalına kaydetmek için
+
+concurrency:
+  group: newo                 # aynı anda iki Newo çalışıp hafızayı bozmasın
+  cancel-in-progress: false
+
+jobs:
+  newo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      TZ: Europe/Istanbul
+      PYTHONIOENCODING: utf-8
+      KOMUT: ${{ inputs.komut || 'tek-tur' }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      GMAIL_ADRESI: ${{ secrets.GMAIL_ADRESI }}
+      GMAIL_UYGULAMA_SIFRESI: ${{ secrets.GMAIL_UYGULAMA_SIFRESI }}
+      RAPOR_ALICI: ${{ secrets.RAPOR_ALICI }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Paketleri kur
+        run: pip install -r requirements.txt
+
+      - name: Newo'nun hafızasını getir
+        run: |
+          if git ls-remote --exit-code --heads origin newo-veri > /dev/null; then
+            git fetch --depth=1 origin newo-veri
+            mkdir -p veri
+            git show FETCH_HEAD:ajan.db > veri/ajan.db
+            echo "Hafıza yüklendi."
+          else
+            echo "İlk çalışma: hafıza yok, sıfırdan başlanıyor."
+          fi
+
+      - name: Newo
+        run: python ajan.py "$KOMUT"
+
+      - name: Newo'nun hafızasını kaydet
+        if: always() && (env.KOMUT == 'tek-tur' || env.KOMUT == 'rapor')
+        env:
+          GIT_AUTHOR_NAME: Newo
+          GIT_AUTHOR_EMAIL: newo@users.noreply.github.com
+          GIT_COMMITTER_NAME: Newo
+          GIT_COMMITTER_EMAIL: newo@users.noreply.github.com
+        run: |
+          [ -f veri/ajan.db ] || { echo "Kaydedilecek hafıza yok."; exit 0; }
+          # Geçmiş biriktirmeden tek bir commit olarak saklanır (depo şişmesin)
+          blob=$(git hash-object -w veri/ajan.db)
+          tree=$(printf '100644 blob %s\tajan.db\n' "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" -m "Newo hafızası $(date '+%Y-%m-%d %H:%M')")
+          git push --force origin "$commit:refs/heads/newo-veri"

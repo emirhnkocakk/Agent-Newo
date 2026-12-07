@@ -1,0 +1,112 @@
+"""Telegram botu üzerinden anlık haber bildirimleri (X'te paylaş butonlu)."""
+from __future__ import annotations
+
+import html
+import time
+from urllib.parse import quote
+
+import requests
+
+from ortak import gizli, log
+
+API = "https://api.telegram.org/bot{token}/{metot}"
+
+
+def _cagir(metot: str, **veri):
+    token = gizli("TELEGRAM_BOT_TOKEN")
+    if not token:
+        raise RuntimeError(".env dosyasında TELEGRAM_BOT_TOKEN boş")
+    for deneme in range(4):
+        r = requests.post(API.format(token=token, metot=metot), json=veri, timeout=30)
+        if r.status_code == 429:  # çok hızlı gönderim — Telegram'ın söylediği kadar bekle
+            bekle = r.json().get("parameters", {}).get("retry_after", 5)
+            time.sleep(int(bekle) + 1)
+            continue
+        sonuc = r.json()
+        if not sonuc.get("ok"):
+            raise RuntimeError(f"Telegram hatası: {sonuc.get('description')}")
+        return sonuc["result"]
+    raise RuntimeError("Telegram: çok fazla bekleme isteği")
+
+
+def x_paylas_linki(metin: str) -> str:
+    return "https://x.com/intent/post?text=" + quote(metin, safe="")
+
+
+def tweet_tam(tweet: str, url: str | None) -> str:
+    tweet = (tweet or "").strip()
+    return f"{tweet}\n\n{url}" if url else tweet
+
+
+def mesaj_gonder(metin: str, butonlar: list[list[dict]] | None = None) -> None:
+    veri = {
+        "chat_id": gizli("TELEGRAM_CHAT_ID"),
+        "text": metin[:4000],
+        "parse_mode": "HTML",
+        "disable_web_page_preview": False,
+    }
+    if butonlar:
+        veri["reply_markup"] = {"inline_keyboard": butonlar}
+    _cagir("sendMessage", **veri)
+    time.sleep(1.2)  # Telegram sınırı: aynı sohbete saniyede ~1 mesaj
+
+
+def belge_gonder(dosya, aciklama: str = "") -> None:
+    """Word raporu gibi bir dosyayı Telegram'a belge olarak gönderir (e-posta engelli ortamlar için)."""
+    token = gizli("TELEGRAM_BOT_TOKEN")
+    if not token:
+        raise RuntimeError(".env dosyasında TELEGRAM_BOT_TOKEN boş")
+    for deneme in range(4):
+        with open(dosya, "rb") as f:
+            r = requests.post(API.format(token=token, metot="sendDocument"),
+                              data={"chat_id": gizli("TELEGRAM_CHAT_ID"), "caption": aciklama[:1000]},
+                              files={"document": (dosya.name, f)}, timeout=120)
+        if r.status_code == 429:
+            time.sleep(int(r.json().get("parameters", {}).get("retry_after", 5)) + 1)
+            continue
+        sonuc = r.json()
+        if not sonuc.get("ok"):
+            raise RuntimeError(f"Telegram hatası: {sonuc.get('description')}")
+        time.sleep(1.2)
+        return
+    raise RuntimeError("Telegram: çok fazla bekleme isteği")
+
+
+def haber_gonder(h: dict) -> None:
+    def e(s): return html.escape(s or "", quote=False)
+    tam = tweet_tam(h["tweet"], h["url"])
+    metin = (f"📰 <b>{e(h['baslik'])}</b>\n"
+             f"<i>{e(h['kaynak'])}</i>\n\n"
+             f"{e((h['ozet'] or '')[:1500])}\n\n"
+             f"✍️ <b>X taslağı:</b>\n{e(tam)}")
+    butonlar = [[{"text": "𝕏'te paylaş", "url": x_paylas_linki(tam)},
+                 {"text": "Habere git", "url": h["url"]}]]
+    mesaj_gonder(metin, butonlar)
+
+
+def steam_uyari_gonder(u: dict) -> None:
+    def e(s): return html.escape(s or "", quote=False)
+    link = f"https://steamcharts.com/app/{u['appid']}"
+    metin = f"🎮 <b>Steam hareketi</b>\n\n{e(u['mesaj'])}\n\n✍️ <b>X taslağı:</b>\n{e(u['tweet'])}"
+    butonlar = [[{"text": "𝕏'te paylaş", "url": x_paylas_linki(u["tweet"])},
+                 {"text": "SteamCharts", "url": link}]]
+    mesaj_gonder(metin, butonlar)
+
+
+def sistem_uyarisi(metin: str) -> None:
+    try:
+        mesaj_gonder(f"⚠️ <b>Newo uyarısı</b>\n{html.escape(metin, quote=False)}")
+    except Exception as e:
+        log.error("Telegram'a sistem uyarısı da gönderilemedi: %s", e)
+
+
+def sohbet_kimligi_bul() -> list[tuple[str, str]]:
+    sonuc = _cagir("getUpdates")
+    bulunan = {}
+    for g in sonuc:
+        mesaj = g.get("message") or g.get("channel_post") or {}
+        sohbet = mesaj.get("chat")
+        if sohbet:
+            ad = sohbet.get("title") or " ".join(filter(None, [sohbet.get("first_name"), sohbet.get("last_name")]))
+            bulunan[str(sohbet["id"])] = ad or sohbet.get("username", "")
+    return list(bulunan.items())

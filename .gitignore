@@ -1,0 +1,21 @@
+# --- GİZLİ: şifreler ve anahtarlar asla GitHub'a yüklenmez ---
+.env
+*.env
+!.env.ornek
+
+# Bilgisayardaki EXE sürümü (içinde kendi .env dosyası var)
+OyunHaberAjani_EXE/
+dist/
+build/
+*.spec
+*.exe
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Newo'nun yerel verileri (GitHub'da hafıza "newo-veri" dalında tutulur)
+veri/
+gunluk/
+raporlar/
