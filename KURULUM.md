@@ -123,10 +123,21 @@ Newo, GitHub'ın ücretsiz sunucularında **her 30 dakikada bir** kısa bir tur 
    | `RAPOR_ALICI` | (İsteğe bağlı) Raporun gideceği başka adres |
 
    Claude API anahtarını henüz almadıysanız onu sonra ekleyebilirsiniz. O zamana kadar Newo 6 saatte bir "anahtar tanımlı değil" uyarısı gönderir ve haber işlemez.
-5. **Test edin:** Depoda **Actions** sekmesine gidin. İstenirse iş akışlarını etkinleştirin. Soldan **Newo → Run workflow** deyin, listeden komutu seçip çalıştırın:
+5. **Test edin** (Newo'yu GitHub'da elle bir kez çalıştırmak):
+   1. Deponuzun sayfasında, üstteki sekmelerden (**Code · Issues · Pull requests · Actions** …) **Actions**'a tıklayın.
+   2. Sarı/yeşil bir uyarı ve **"I understand my workflows, go ahead and enable them"** düğmesi görürseniz ona tıklayın. Görmezseniz bu adımı atlayın.
+   3. Sol taraftaki listede **Newo**'ya tıklayın.
+   4. Sağda, listenin üstünde gri **Run workflow ▾** düğmesine tıklayın. Küçük bir pencere açılır.
+   5. **"Ne yapılsın?"** kutusundan bir komut seçin (önce `test-telegram`) ve penceredeki yeşil **Run workflow** düğmesine basın.
+   6. Birkaç saniye içinde listede yeni bir satır belirir. 🟡 çalışıyor, ✅ bitti, ❌ hata demektir. 1–2 dakika sürer.
+   7. Çıktıyı görmek için o satıra tıklayın → **newo** kutusuna tıklayın → **Newo** adımının yanındaki oka tıklayıp açın.
+
+   Sırayla şunları deneyin:
    - `test-telegram`: Telefonunuza "Merhaba, ben Newo!" gelmeli.
-   - `test-kaynaklar`: Çalışmanın içine tıklayıp **Newo** adımının çıktısına bakın. ❌ görürseniz o çıktıyı Claude'a gönderin.
+   - `test-kaynaklar`: 7. adımdaki çıktıda her kaynağın yanında ✅ görmelisiniz. ❌ varsa o çıktıyı Claude'a gönderin.
    - `test-eposta`: Gelen kutunuza örnek rapor gelmeli.
+
+   Bu testler sadece kontrol içindir. Newo'nun 30 dakikada bir kendiliğinden çalışması için bir şey yapmanız gerekmez, o kendiliğinden başlar.
 6. **Bilgisayardaki Newo'yu kapatın:** `OyunHaberAjani.exe` menüsünden **5. Otomatik başlatmayı KAPAT**. Yoksa iki Newo aynı haberleri iki kez gönderir.
 
 Bundan sonra hiçbir şey yapmanız gerekmez. İlk turda sitelerdeki mevcut haberler "görüldü" olarak kaydedilir, yeni haberler sonraki turlarda gelmeye başlar.

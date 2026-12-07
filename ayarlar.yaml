@@ -66,6 +66,7 @@ tweet_uslubu: |
 #  tur: sayfa     -> Sayfa açılır, sayfadaki haber linkleri toplanır
 #  tur: otomatik  -> Önce sayfada RSS aranır, bulunamazsa "sayfa" gibi okunur
 #  desen: (isteğe bağlı) Haber linklerini seçen düzenli ifade (regex)
+#  secici: (isteğe bağlı) Sadece sayfanın bu bölümündeki linkler alınır (CSS seçici)
 #  Bir kaynağı geçici kapatmak için satırına  aktif: false  ekleyin.
 # ------------------------------------------------------------
 kaynaklar:
@@ -112,6 +113,7 @@ kaynaklar:
     tur: sayfa
     url: https://www.webtekno.com/oyun
     desen: 'webtekno\.com/[a-z0-9-]+-h\d+\.html'
+    secici: 'div.category-news, div.news-item'   # sadece oyun haber kartları (menü/alt kısım değil)
 
   - ad: GameGPU
     tur: otomatik
