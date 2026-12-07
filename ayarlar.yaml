@@ -1,0 +1,129 @@
+# ============================================================
+#  Newo (Oyun Haber Ajanı) — Ayarlar
+#  Bu dosyayı Not Defteri ile düzenleyebilirsiniz.
+#  Gizli bilgiler (şifreler, anahtarlar) burada DEĞİL, .env dosyasındadır.
+# ============================================================
+
+# Kaynaklar kaç dakikada bir taransın
+tarama_araligi_dakika: 60
+
+# Raporların gönderileceği saatler (24 saat biçiminde, Türkiye saati)
+rapor_saatleri: ["09:00", "12:00", "20:30"]
+
+# Raporlar nasıl gönderilsin:
+#   eposta   -> sadece Gmail ile
+#   telegram -> sadece Telegram'a Word dosyası olarak
+#   ikisi    -> ikisiyle de (biri çalışmazsa diğeriyle yine ulaşır)
+rapor_gonderimi: ikisi
+
+# Bilgisayar kapalı/uykudayken kaçan bir rapor, en fazla kaç saat gecikmeyle gönderilsin.
+# (Daha geç uyanırsa o rapor atlanır; haberler bir sonraki rapora eklenir.)
+gecikmis_rapor_sinir_saat: 3
+
+# Haftalık Steam özeti: hangi gün ve hangi rapora eklensin
+haftalik_steam_raporu:
+  gun: pazar          # pazartesi, sali, carsamba, persembe, cuma, cumartesi, pazar
+  saat: "20:30"       # rapor_saatleri içinden biri olmalı
+  oyun_sayisi: 5
+
+# Aylık Türk yayıncı sıralaması (Streams Charts)
+# DİKKAT: Streams Charts şu an Cloudflare bot korumasıyla otomatik okumayı engelliyor (403).
+# Engel kalkana kadar bu bölüm raporda "veri alınamadı" olarak görünür.
+# Her ayın bu gününde (Şubat gibi kısa aylarda ayın son günü) bu saatteki rapora eklenir.
+aylik_yayinci_raporu:
+  aktif: false              # Streams Charts erişimi engellediği için kapalı. Engel kalkarsa true yapın.
+  gun: 30
+  saat: "20:30"             # rapor_saatleri içinden biri olmalı
+  yayinci_sayisi: 10        # ücretsiz sürümde en fazla 20 görünür
+  url: https://streamscharts.com/channels?lang=tr&time=30-days
+
+# SteamCharts "normal dışı" oyun uyarıları
+steam:
+  aktif: true
+  url: https://steamcharts.com/
+  artis_esigi_yuzde: 100        # 24 saatte en az bu kadar artış (%)
+  min_oyuncu: 2000              # ve en az bu kadar anlık oyuncu
+  ayni_oyun_tekrar_uyari_saat: 72   # aynı oyun için en erken kaç saat sonra tekrar uyarsın
+
+# Yapay zekâ (Claude) ayarları
+yapay_zeka:
+  model: claude-haiku-5-5       # Taslak kalitesi yetmezse: claude-sonnet-5-5
+  grup_boyutu: 8                # tek istekte kaç haber işlensin
+  en_eski_haber_saat: 24        # bu kadar saattir işlenemeyen haber (ör. kredi bitmişken) artık gönderilmez
+
+# X gönderi taslaklarının üslubu — istediğiniz gibi değiştirebilirsiniz
+tweet_uslubu: |
+  Türkçe bir oyun haberleri X sayfası için yaz.
+  - Haber dili kullan: net, kısa, merak uyandırıcı ama abartısız.
+  - Başa konuya uygun tek bir emoji koyabilirsin (zorunlu değil).
+  - En fazla 2 hashtag kullan (ör. oyunun adı, platform).
+  - Kaynaktaki cümleleri kopyalama, kendi cümlelerinle yaz.
+  - Söylenti veya sızıntıysa bunu açıkça belirt ("iddiaya göre", "sızıntıya göre").
+
+# ------------------------------------------------------------
+#  Haber kaynakları
+#  tur: rss       -> RSS beslemesi okunur
+#  tur: sayfa     -> Sayfa açılır, sayfadaki haber linkleri toplanır
+#  tur: otomatik  -> Önce sayfada RSS aranır, bulunamazsa "sayfa" gibi okunur
+#  desen: (isteğe bağlı) Haber linklerini seçen düzenli ifade (regex)
+#  Bir kaynağı geçici kapatmak için satırına  aktif: false  ekleyin.
+# ------------------------------------------------------------
+kaynaklar:
+  - ad: IGN Türkiye (PC)
+    tur: otomatik
+    url: https://tr.ign.com/pc
+    desen: 'tr\.ign\.com/[a-z0-9-]+/\d+/[a-z0-9-]+$'
+
+  - ad: IGN Türkiye (PS5)
+    tur: otomatik
+    url: https://tr.ign.com/ps5
+    desen: 'tr\.ign\.com/[a-z0-9-]+/\d+/[a-z0-9-]+$'
+
+  - ad: IGN Türkiye (Xbox)
+    tur: otomatik
+    url: https://tr.ign.com/xbox-series-x
+    desen: 'tr\.ign\.com/[a-z0-9-]+/\d+/[a-z0-9-]+$'
+
+  - ad: PC Gamer
+    tur: rss
+    url: https://www.pcgamer.com/rss/
+
+  - ad: GameSpot
+    tur: rss
+    url: https://www.gamespot.com/feeds/news/
+
+  - ad: GamesRadar
+    tur: rss
+    url: https://www.gamesradar.com/rss/
+
+  - ad: Dexerto
+    tur: rss
+    url: https://www.dexerto.com/gaming/feed/
+
+  - ad: Atarita
+    tur: rss
+    url: https://www.atarita.com/feed/
+
+  - ad: Tourens
+    tur: rss
+    url: https://tourens.com/feed/
+
+  - ad: Webtekno Oyun
+    tur: sayfa
+    url: https://www.webtekno.com/oyun
+    desen: 'webtekno\.com/[a-z0-9-]+-h\d+\.html'
+
+  - ad: GameGPU
+    tur: otomatik
+    url: https://en.gamegpu.com/
+    aktif: false      # Site Cloudflare bot korumasıyla otomatik okumayı engelliyor (403)
+
+  - ad: Metacritic
+    tur: sayfa
+    url: https://www.metacritic.com/
+    desen: 'metacritic\.com/game/[a-z0-9-]+/?$'
+
+  - ad: OpenCritic
+    tur: sayfa
+    url: https://opencritic.com/
+    desen: 'opencritic\.com/game/\d+/[a-z0-9-]+/?$'
