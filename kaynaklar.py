@@ -113,15 +113,26 @@ def _slugdan_baslik(url: str) -> str:
     return slug.replace("-", " ").replace("_", " ").strip().capitalize()
 
 
-def sayfa_linkleri(sayfa_url: str, html: str, desen: str | None = None) -> list[dict]:
+def sayfa_linkleri(sayfa_url: str, html: str, desen: str | None = None,
+                   secici: str | None = None) -> list[dict]:
+    """secici: (isteğe bağlı) CSS seçici. Verilirse sadece bu bölümlerdeki linkler alınır,
+    sitenin menüsü / alt kısmı gibi alakasız linkler karışmaz."""
     soup = BeautifulSoup(html, "lxml")
     for gereksiz in soup(["script", "style", "noscript"]):
         gereksiz.decompose()
     alan = urlparse(sayfa_url).netloc.lower().removeprefix("www.")
     regex = re.compile(desen, re.I) if desen else None
 
+    if secici:
+        bolumler = soup.select(secici)
+        if not bolumler:
+            raise ValueError(f"Sayfada '{secici}' bölümü bulunamadı (sayfa yapısı değişmiş olabilir)")
+        linkler = [a for b in bolumler for a in b.find_all("a", href=True)]
+    else:
+        linkler = soup.find_all("a", href=True)
+
     adaylar: dict[str, dict] = {}
-    for a in soup.find_all("a", href=True):
+    for a in linkler:
         tam = urljoin(sayfa_url, a["href"].strip())
         p = urlparse(tam)
         if p.scheme not in ("http", "https"):
@@ -170,8 +181,8 @@ def kaynak_oku(kaynak: dict) -> list[dict]:
             except Exception as e:  # RSS bozuksa sayfa okumaya düş
                 log.info("%s: RSS bulundu ama okunamadı (%s), sayfa okunuyor", kaynak["ad"], e)
 
-    haberler = sayfa_linkleri(url, html, kaynak.get("desen"))
-    if not haberler and kaynak.get("desen"):
+    haberler = sayfa_linkleri(url, html, kaynak.get("desen"), kaynak.get("secici"))
+    if not haberler and kaynak.get("desen") and not kaynak.get("secici"):
         log.warning("%s: desene uyan link yok, genel yöntem deneniyor", kaynak["ad"])
         haberler = sayfa_linkleri(url, html, None)
     return haberler
