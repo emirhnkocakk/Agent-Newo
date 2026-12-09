@@ -33,6 +33,32 @@ X ÜSLUBU:
 {{"sonuclar": [{{"id": 1, "oyun_haberi": true, "baslik": "...", "ozet": "...", "tweet": "...", "tekrar_id": null}}]}}"""
 
 
+# Claude'un yanıtı bu şemaya uymak ZORUNDA (structured outputs): bozuk/yarım JSON gelmez.
+SEMA = {
+    "type": "object",
+    "properties": {
+        "sonuclar": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": {"type": "integer"},
+                    "oyun_haberi": {"type": "boolean"},
+                    "baslik": {"type": "string"},
+                    "ozet": {"type": "string"},
+                    "tweet": {"type": "string"},
+                    "tekrar_id": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
+                },
+                "required": ["id", "oyun_haberi", "baslik", "ozet", "tweet", "tekrar_id"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    "required": ["sonuclar"],
+    "additionalProperties": False,
+}
+
+
 class YapayZekaHatasi(Exception):
     """Bağlantı, kredi ya da anahtar sorunu: haberin kendisiyle ilgili değil."""
 
@@ -76,10 +102,16 @@ def grup_isle(haberler: list[dict], son_haberler: list[dict], model: str, uslup:
         try:
             yanit = istemci.messages.create(
                 model=model,
-                max_tokens=6000,
+                # Haiku 5.5 yanıttan önce "düşünür" ve bu da max_tokens'tan yer; düşük efor +
+                # geniş sınır ile 8 haberlik yanıt yarıda kesilmez.
+                max_tokens=16000,
+                output_config={"effort": "low",
+                               "format": {"type": "json_schema", "schema": SEMA}},
                 system=SISTEM.format(uslup=uslup.strip()),
                 messages=[{"role": "user", "content": icerik}],
             )
+            if yanit.stop_reason == "max_tokens":
+                raise ValueError("Yanıt uzunluk sınırına takılıp yarıda kesildi")
             metin = "".join(b.text for b in yanit.content if getattr(b, "type", "") == "text")
             sonuclar = json_coz(metin)
             return {int(s["id"]): s for s in sonuclar if "id" in s}
