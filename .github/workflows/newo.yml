@@ -19,6 +19,7 @@ on:
           - test-yapay-zeka
           - test-telegram
           - test-eposta
+          - test-etkilesim
           - rapor
 
 permissions:

@@ -93,6 +93,19 @@ def steam_uyari_gonder(u: dict) -> None:
     mesaj_gonder(metin, butonlar)
 
 
+def etkilesim_gonder(oyun: dict, tweet: str) -> None:
+    """Oyun görselini, altında X taslağı olan bir fotoğraf mesajı olarak gönderir."""
+    def e(s): return html.escape(s or "", quote=False)
+    aciklama = (f"💬 <b>Etkileşim gönderisi</b> · {e(oyun['ad'])}\n\n"
+                f"✍️ <b>X taslağı:</b>\n{e(tweet)}\n\n"
+                f"<i>Görseli kaydedip gönderiye ekleyin.</i>")
+    butonlar = [[{"text": "𝕏'te paylaş", "url": x_paylas_linki(tweet)},
+                 {"text": "Görseli tam boy aç", "url": oyun["gorsel"]}]]
+    _cagir("sendPhoto", chat_id=gizli("TELEGRAM_CHAT_ID"), photo=oyun["gorsel"],
+           caption=aciklama[:1024], parse_mode="HTML", reply_markup={"inline_keyboard": butonlar})
+    time.sleep(1.2)
+
+
 def sistem_uyarisi(metin: str) -> None:
     try:
         mesaj_gonder(f"⚠️ <b>Newo uyarısı</b>\n{html.escape(metin, quote=False)}")

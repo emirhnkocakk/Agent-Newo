@@ -8,6 +8,7 @@ Newo şunları yapar:
 - Her yeni oyun haberini **Türkçe başlık, özet ve X taslağı** ile **anında Telegram'a** gönderir. Mesajdaki **"𝕏'te paylaş"** butonuna dokununca X, metin dolu açılır. Gönder'e siz basarsınız, ücret yoktur.
 - Steam'de normal dışı bir hareket olduğunda (ani oyuncu patlaması, listeye yeni giren oyun) anında haber verir.
 - **09:00, 12:00 ve 20:30'da** o dönemin haberlerini **Word raporu** olarak e-postanıza gönderir.
+- **İki günde bir 21:00'de** Telegram'a bir **etkileşim gönderisi** yollar: SteamCharts'ta popüler bir oyunun büyük görseli ve altında takipçilere soru ("Bu akşam ne oynuyorsunuz?" gibi; soru tipleri her seferinde değişir). Görseli kaydedip metinle birlikte X'te paylaşırsınız.
 - **Pazar 20:30** raporuna **haftanın en çok oynanan 5 Steam oyununu** ekler.
 - **Her ayın 30'unda** (Şubat'ta ayın son günü) 20:30 raporuna **Streams Charts'tan son 30 günün en çok izlenen 10 Türk yayıncısını** ekler. Bu liste ayrıca X taslağıyla birlikte Telegram'a da gelir.
   > ⏸️ Bu özellik şu an **kapalı**: Streams Charts, Cloudflare bot korumasıyla otomatik okumayı engelliyor. Site engeli kaldırırsa `ayarlar.yaml` içinde `aylik_yayinci_raporu` altındaki `aktif: false` satırını `true` yapmanız yeterli.
@@ -136,6 +137,7 @@ Newo, GitHub'ın ücretsiz sunucularında **her 30 dakikada bir** kısa bir tur 
    - `test-telegram`: Telefonunuza "Merhaba, ben Newo!" gelmeli.
    - `test-kaynaklar`: 7. adımdaki çıktıda her kaynağın yanında ✅ görmelisiniz. ❌ varsa o çıktıyı Claude'a gönderin.
    - `test-eposta`: Gelen kutunuza örnek rapor gelmeli.
+   - `test-etkilesim`: Telegram'a görselli bir örnek soru gönderisi gelmeli (sayılmaz, asıl takvim bozulmaz).
 
    Bu testler sadece kontrol içindir. Newo'nun 30 dakikada bir kendiliğinden çalışması için bir şey yapmanız gerekmez, o kendiliğinden başlar.
 6. **Bilgisayardaki Newo'yu kapatın:** `OyunHaberAjani.exe` menüsünden **5. Otomatik başlatmayı KAPAT**. Yoksa iki Newo aynı haberleri iki kez gönderir.
@@ -161,6 +163,7 @@ Bundan sonra hiçbir şey yapmanız gerekmez. İlk turda sitelerdeki mevcut habe
 - Aylık yayıncı listesinin günü ve kaç yayıncı olacağı (`aylik_yayinci_raporu`)
 - Steam uyarı eşikleri (yüzde artış ve en az oyuncu sayısı)
 - X taslaklarının üslubu (`tweet_uslubu`)
+- Etkileşim gönderisi (`etkilesim`): açık/kapalı, kaç günde bir, saat, üslup ve seçilmesin istediğiniz oyunlar (`haric`)
 - Kaynak eklemek ya da çıkarmak (`kaynaklar` listesi). Bir kaynağı geçici olarak kapatmak için altına `aktif: false` satırını ekleyin.
 - Model: taslakları beğenmezseniz `claude-haiku-5-5` yerine `claude-sonnet-5-5` yazın. Daha kaliteli yazar ama yaklaşık 5–10 kat pahalıdır.
 

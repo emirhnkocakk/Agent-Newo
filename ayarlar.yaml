@@ -45,6 +45,16 @@ steam:
   min_oyuncu: 2000              # ve en az bu kadar anlık oyuncu
   ayni_oyun_tekrar_uyari_saat: 72   # aynı oyun için en erken kaç saat sonra tekrar uyarsın
 
+# Etkileşim gönderisi: bir oyun görseli + takipçilere soru ("Bu akşam ne oynuyorsunuz?" gibi)
+# Oyun, SteamCharts'ta en çok oynanan / yükselen oyunlardan rastgele seçilir, soruyu Claude yazar.
+etkilesim:
+  aktif: true
+  kac_gunde_bir: 2          # 1 = her gün, 2 = iki günde bir...
+  saat: "21:00"
+  haric: [2923300]          # seçilmesin istenen Steam oyun numaraları (2923300 = Banana)
+  uslup: |
+    Takipçilere "siz" diye hitap et ("Bu akşam ne oynuyorsunuz?" gibi). Samimi ve kısa olsun.
+
 # Yapay zekâ (Claude) ayarları
 yapay_zeka:
   model: claude-haiku-5-5       # Taslak kalitesi yetmezse: claude-sonnet-5-5
