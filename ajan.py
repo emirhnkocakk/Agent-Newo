@@ -10,6 +10,7 @@ Kullanım:
     python ajan.py test-yapay-zeka  Claude bağlantısını 2 örnek haberle dener
     python ajan.py test-telegram    Telegram'a deneme mesajı gönderir
     python ajan.py test-eposta      Deneme raporu e-postası gönderir
+    python ajan.py test-etkilesim   Şimdi bir etkileşim (soru) gönderisi hazırlayıp Telegram'a yollar
     python ajan.py telegram-kimlik  Telegram sohbet kimliğinizi (CHAT_ID) bulur
 """
 from __future__ import annotations
@@ -20,6 +21,7 @@ import time
 import calendar
 from datetime import datetime, timedelta
 
+import etkilesim
 import kaynaklar as kyn
 import rapor as rpr
 import steam
@@ -370,6 +372,8 @@ def bir_tur(con, ayar, tolerans: timedelta = timedelta(0)) -> None:
                                   f"15 dakikada bir tekrar denenecek: {e}")
             meta_yaz(con, f"{anahtar}:sonraki", iso(simdi() + timedelta(minutes=15)))
 
+    etkilesim.zamanliysa_gonder(con, ayar, simdi())
+
 
 def calistir() -> None:
     _kilit = tek_kopya_kilidi()  # noqa: F841 — program açık kaldıkça kilit tutulur
@@ -600,6 +604,10 @@ def komutu_calistir(komut: str) -> None:
         test_kaynaklar(ayar)
     elif komut == "test-yapay-zeka":
         test_yapay_zeka(ayar)
+    elif komut == "test-etkilesim":
+        sonuc = etkilesim.gonder(db(), ayar, kaydet=False)
+        print(f"Etkileşim gönderisi Telegram'a yollandı.\nOyun : {sonuc['oyun']['ad']}\n"
+              f"Metin: {sonuc['tweet']}")
     elif komut == "test-telegram":
         tg.mesaj_gonder("✅ Merhaba, ben <b>Newo</b>! Telegram bağlantım çalışıyor.",
                         [[{"text": "𝕏'te paylaş (deneme)", "url": tg.x_paylas_linki("Deneme gönderisi 🎮")}]])

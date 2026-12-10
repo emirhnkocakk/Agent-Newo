@@ -121,3 +121,54 @@ def grup_isle(haberler: list[dict], son_haberler: list[dict], model: str, uslup:
         except Exception as e:  # ağ / kredi / anahtar hataları
             raise YapayZekaHatasi(str(e)) from e
     raise YanitCozulemedi(f"Yanıt çözülemedi: {son_hata}")
+
+
+# ---------------------------------------------------------------- etkileşim (soru) gönderisi
+
+ETKILESIM_SISTEM = """Senin adın Newo. Bir Türk oyun haberleri X sayfası için takipçilerle etkileşim \
+gönderisi yazıyorsun. Gönderinin altına bir oyunun görseli eklenecek; oyunun adı aşağıda verilecek.
+
+Görevin: Takipçilerin yorum yazmak isteyeceği TEK bir soru içeren kısa bir Türkçe X gönderisi yaz.
+- Soru tiplerini çeşitlendir. Örnek tipler: bu akşam / hafta sonu ne oynandığı; görseldeki oyunla \
+ilgili deneyim veya puan; nostalji (ilk oyun, çocukluk oyunu); ikilem ("A mı B mi?"); en sevilen / \
+en sinir bozucu şey; beklenen oyunlar; oyun alışkanlıkları (gece mi gündüz mü, tek mi arkadaşla mı).
+- "ÖNCEKİ SORULAR" listesindeki sorulara benzeyen bir soru YAZMA, farklı bir tip seç.
+- Soru görseldeki oyunla ilgili olabilir ya da genel olabilir; genelse görsel sadece süs olarak kalır.
+- Samimi, sıcak, kısa (en fazla 200 karakter). Başa ya da sona bir emoji koyabilirsin.
+- En fazla 1 hashtag. Link ekleme. Siyaset, din, kumar, kışkırtıcı konular yok.
+
+Ek üslup notları:
+{uslup}"""
+
+ETKILESIM_SEMA = {
+    "type": "object",
+    "properties": {"tweet": {"type": "string"}},
+    "required": ["tweet"],
+    "additionalProperties": False,
+}
+
+
+def etkilesim_sorusu(oyun: str, onceki: list[str], model: str, uslup: str) -> str:
+    """Görseli eklenecek oyunun adını alır, X'e uygun tek soruluk gönderi metni döndürür."""
+    istemci = _istemci()
+    gecmis = "\n".join(f"- {s}" for s in onceki) or "(yok)"
+    icerik = f"GÖRSELDEKİ OYUN: {oyun}\n\nÖNCEKİ SORULAR:\n{gecmis}"
+    try:
+        yanit = istemci.messages.create(
+            model=model,
+            max_tokens=4000,
+            output_config={"effort": "low",
+                           "format": {"type": "json_schema", "schema": ETKILESIM_SEMA}},
+            system=ETKILESIM_SISTEM.format(uslup=uslup.strip()),
+            messages=[{"role": "user", "content": icerik}],
+        )
+    except Exception as e:
+        raise YapayZekaHatasi(str(e)) from e
+    metin = "".join(b.text for b in yanit.content if getattr(b, "type", "") == "text")
+    try:
+        tweet = json.loads(metin)["tweet"].strip()
+    except (ValueError, KeyError, TypeError) as e:
+        raise YanitCozulemedi(f"Etkileşim yanıtı çözülemedi: {e}") from e
+    if not tweet:
+        raise YanitCozulemedi("Etkileşim yanıtı boş")
+    return tweet
