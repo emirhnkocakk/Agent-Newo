@@ -53,8 +53,7 @@ etkilesim:
   saat: "21:00"
   haric: [2923300]          # seçilmesin istenen Steam oyun numaraları (2923300 = Banana)
   uslup: |
-    Takipçilere "siz" diye hitap et ("Bu akşam ne oynuyorsunuz?" gibi).
-    Eğlenceli ve esprili olsun ama zorlama değil; oyuncuların gülümseyip yorum yazacağı türden.
+    Takipçilere "siz" diye hitap et. Kısa, net, az detaylı; okuyanda bir his uyandırsın.
 
 # Yapay zekâ (Claude) ayarları
 yapay_zeka:
