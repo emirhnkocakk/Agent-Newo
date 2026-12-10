@@ -134,7 +134,8 @@ ilgili deneyim veya puan; nostalji (ilk oyun, çocukluk oyunu); ikilem ("A mı B
 en sinir bozucu şey; beklenen oyunlar; oyun alışkanlıkları (gece mi gündüz mü, tek mi arkadaşla mı).
 - "ÖNCEKİ SORULAR" listesindeki sorulara benzeyen bir soru YAZMA, farklı bir tip seç.
 - Soru görseldeki oyunla ilgili olabilir ya da genel olabilir; genelse görsel sadece süs olarak kalır.
-- Samimi, sıcak, kısa (en fazla 200 karakter). Başa ya da sona bir emoji koyabilirsin.
+- EĞLENCELİ yaz: esprili, biraz muzip, oyuncuların kendini bulacağı bir ton. Oyuncu kültüründen espriler, küçük abartılar, tatlı bir iğneleme ya da itiraf ettiren sorular kullanabilirsin ("Dürüst olun…", "Herkesin bir … anısı vardır", "Bunu yapan tek ben miyim?" gibi). Türk internet dilinde doğal dursun, zorlama ve cringe olmasın, kimseyle dalga geçme.
+- Kısa olsun (en fazla 200 karakter). 1-2 emoji kullanabilirsin.
 - En fazla 1 hashtag. Link ekleme. Siyaset, din, kumar, kışkırtıcı konular yok.
 
 Ek üslup notları:
