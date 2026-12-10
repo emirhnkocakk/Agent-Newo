@@ -14,7 +14,12 @@ Görevin: bir Türk oyun haberleri sayfasının editör asistanlığı. Sana far
 1. "oyun_haberi": Haber video oyunları, oyun sektörü (stüdyolar, yayıncılar, işten çıkarmalar, satışlar), \
 oyun platformları/konsolları, oyun donanımı (ekran kartı, işlemci, oyun aksesuarı), e-spor, oyun \
 indirimleri, oyun incelemeleri/puanları veya oyunlardan uyarlanan dizi/filmlerle ilgiliyse true. \
-Oyunla ilgisi olmayan film, dizi, çizgi roman, genel teknoloji, magazin veya spor haberiyse false.
+Oyunla ilgisi olmayan film, dizi, çizgi roman, genel teknoloji, magazin veya spor haberiyse false. \
+Ayrıca HABER OLMAYAN içerikler de false: oyun içi rehberler ("X nerede bulunur", "nasıl yapılır", \
+"en iyi build/silah", görev çözümleri, kod listeleri, ipuçları), alışveriş içerikleri (hediye önerileri, \
+"en iyi X" satın alma listeleri, stok takibi, toplu indirim listeleri, ürün karşılaştırmaları) ve canlı \
+blog / canlı takip yazıları. Tek bir oyunun ücretsiz olması ya da büyük bir mağaza indiriminin \
+başlaması gibi duyurular ise haberdir (true).
 2. "baslik": Doğal, akıcı bir Türkçe haber başlığı (en fazla 110 karakter). Birebir çeviri değil, \
 Türk okuru için yazılmış başlık. Oyun, şirket ve ürün adlarını çevirme.
 3. "ozet": 2-3 cümlelik Türkçe özet. SADECE verilen metindeki bilgileri kullan, bilgi uydurma. \
