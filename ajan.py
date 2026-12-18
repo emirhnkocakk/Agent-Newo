@@ -22,6 +22,7 @@ import calendar
 from datetime import datetime, timedelta
 
 import etkilesim
+import gorsel
 import kaynaklar as kyn
 import rapor as rpr
 import steam
@@ -154,8 +155,9 @@ def bekleyenleri_isle(con, ayar) -> int:
                     con.execute("UPDATE haberler SET durum='tekrar', tekrar_id=?, baslik=? WHERE id=?",
                                 (tekrar, s.get("baslik"), r["id"]))
                     continue
-            con.execute("UPDATE haberler SET durum='islendi', baslik=?, ozet=?, tweet=? WHERE id=?",
-                        (s.get("baslik") or r["baslik_orj"], s.get("ozet", ""), s.get("tweet", ""), r["id"]))
+            con.execute("UPDATE haberler SET durum='islendi', baslik=?, ozet=?, tweet=?, oyun=? WHERE id=?",
+                        (s.get("baslik") or r["baslik_orj"], s.get("ozet", ""), s.get("tweet", ""),
+                         s.get("oyun", ""), r["id"]))
         con.commit()
         gonderilen += telegrama_gonder(con)
     return gonderilen
@@ -165,7 +167,7 @@ def telegrama_gonder(con) -> int:
     sayi = 0
     for r in con.execute("SELECT * FROM haberler WHERE durum='islendi' AND telegram=0 ORDER BY id").fetchall():
         try:
-            tg.haber_gonder(dict(r))
+            tg.haber_gonder(dict(r), gorsel.haber_gorseli(r["oyun"]))
         except Exception as e:
             log.error("Telegram'a gönderilemedi (%s): %s", r["url"], e)
             break
@@ -458,7 +460,8 @@ def test_yapay_zeka(ayar) -> None:
     for g in girdi:
         s = sonuc.get(g["id"], {})
         print(f"\nOrijinal : {g['baslik']}\nBaşlık   : {s.get('baslik')}\nÖzet     : {s.get('ozet')}\n"
-              f"Tweet    : {s.get('tweet')}\nOyun mu? : {s.get('oyun_haberi')}")
+              f"Tweet    : {s.get('tweet')}\nOyun mu? : {s.get('oyun_haberi')}\n"
+              f"Oyun     : {s.get('oyun') or '-'}\nGörsel   : {gorsel.haber_gorseli(s.get('oyun')) or '(yok)'}")
 
 
 # ====================================================================== Windows: menü ve otomatik başlatma

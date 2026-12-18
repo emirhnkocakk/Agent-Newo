@@ -72,16 +72,34 @@ def belge_gonder(dosya, aciklama: str = "") -> None:
     raise RuntimeError("Telegram: çok fazla bekleme isteği")
 
 
-def haber_gonder(h: dict) -> None:
+def haber_gonder(h: dict, gorsel: str | None = None) -> None:
+    """Haberi X taslağıyla gönderir; oyunun görseli bulunduysa fotoğraf mesajı olarak."""
     def e(s): return html.escape(s or "", quote=False)
     tam = tweet_tam(h["tweet"], h["url"])
-    metin = (f"📰 <b>{e(h['baslik'])}</b>\n"
-             f"<i>{e(h['kaynak'])}</i>\n\n"
-             f"{e((h['ozet'] or '')[:1500])}\n\n"
-             f"✍️ <b>X taslağı:</b>\n{e(tam)}")
+    ozet = h["ozet"] or ""
+
+    def metin(ozet_siniri: int) -> str:
+        kisa = ozet if len(ozet) <= ozet_siniri else ozet[:max(0, ozet_siniri - 1)].rstrip() + "…"
+        return (f"📰 <b>{e(h['baslik'])}</b>\n"
+                f"<i>{e(h['kaynak'])}</i>\n\n"
+                f"{e(kisa)}\n\n"
+                f"✍️ <b>X taslağı:</b>\n{e(tam)}")
+
     butonlar = [[{"text": "𝕏'te paylaş", "url": x_paylas_linki(tam)},
                  {"text": "Habere git", "url": h["url"]}]]
-    mesaj_gonder(metin, butonlar)
+    if gorsel:
+        # Fotoğraf altı yazı en fazla 1024 karakter: yer kalmazsa özet kısalır, X taslağı kısalmaz
+        kalan = 960 - len(h["baslik"] or "") - len(h["kaynak"] or "") - len(tam)
+        if kalan >= 0:
+            try:
+                _cagir("sendPhoto", chat_id=gizli("TELEGRAM_CHAT_ID"), photo=gorsel, caption=metin(kalan),
+                       parse_mode="HTML",
+                       reply_markup={"inline_keyboard": butonlar + [[{"text": "Görseli tam boy aç", "url": gorsel}]]})
+                time.sleep(1.2)
+                return
+            except RuntimeError as hata:  # Telegram görseli kabul etmedi: haber görselsiz gitsin
+                log.warning("Görsel gönderilemedi, haber görselsiz gönderiliyor: %s", hata)
+    mesaj_gonder(metin(1500), butonlar)
 
 
 def steam_uyari_gonder(u: dict) -> None:
