@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import html
+import json
 import time
 from urllib.parse import quote
 
@@ -88,8 +89,29 @@ def belge_gonder(dosya, aciklama: str = "") -> None:
     raise RuntimeError("Telegram: çok fazla bekleme isteği")
 
 
-def haber_gonder(h: dict, gorsel: str | None = None) -> None:
-    """Haberi X taslağıyla gönderir; oyunun görseli bulunduysa fotoğraf mesajı olarak."""
+def _video_gonder(dosya, aciklama: str, butonlar: list[list[dict]]) -> None:
+    token = gizli("TELEGRAM_BOT_TOKEN")
+    for deneme in range(4):
+        with open(dosya, "rb") as f:
+            r = requests.post(API.format(token=token, metot="sendVideo"),
+                              data={"chat_id": gizli("TELEGRAM_CHAT_ID"), "caption": aciklama,
+                                    "parse_mode": "HTML", "supports_streaming": "true",
+                                    "reply_markup": json.dumps({"inline_keyboard": butonlar})},
+                              files={"video": ("fragman.mp4", f, "video/mp4")}, timeout=180)
+        if r.status_code == 429:
+            time.sleep(int(r.json().get("parameters", {}).get("retry_after", 5)) + 1)
+            continue
+        sonuc = r.json()
+        if not sonuc.get("ok"):
+            raise RuntimeError(f"Telegram hatası: {sonuc.get('description')}")
+        return
+    raise RuntimeError("Telegram: çok fazla bekleme isteği")
+
+
+def haber_gonder(h: dict, gorsel: str | None = None, video=None) -> str:
+    """Haberi X taslağıyla gönderir: fragman varsa video, yoksa görsel, o da yoksa yazı olarak.
+
+    Nasıl gönderildiğini döndürür: "video", "gorsel" ya da "yazi"."""
     def e(s): return html.escape(s or "", quote=False)
     tam = tweet_tam(h["tweet"], h["url"])
     ozet = h["ozet"] or ""
@@ -103,19 +125,27 @@ def haber_gonder(h: dict, gorsel: str | None = None) -> None:
 
     butonlar = paylas_satiri() + [[{"text": "𝕏'te aç", "url": x_paylas_linki(tam)},
                                    {"text": "Habere git", "url": h["url"]}]]
-    if gorsel:
-        # Fotoğraf altı yazı en fazla 1024 karakter: yer kalmazsa özet kısalır, X taslağı kısalmaz
+    if gorsel or video:
+        # Medya altı yazı en fazla 1024 karakter: yer kalmazsa özet kısalır, X taslağı kısalmaz
         kalan = 960 - len(h["baslik"] or "") - len(h["kaynak"] or "") - len(tam)
-        if kalan >= 0:
+        if kalan >= 0 and video:
+            try:
+                _video_gonder(video, metin(kalan), butonlar)
+                time.sleep(1.2)
+                return "video"
+            except RuntimeError as hata:
+                log.warning("Fragman gönderilemedi, görselle denenecek: %s", hata)
+        if kalan >= 0 and gorsel:
             try:
                 _cagir("sendPhoto", chat_id=gizli("TELEGRAM_CHAT_ID"), photo=gorsel, caption=metin(kalan),
                        parse_mode="HTML",
                        reply_markup={"inline_keyboard": butonlar + [[{"text": "Görseli tam boy aç", "url": gorsel}]]})
                 time.sleep(1.2)
-                return
+                return "gorsel"
             except RuntimeError as hata:  # Telegram görseli kabul etmedi: haber görselsiz gitsin
                 log.warning("Görsel gönderilemedi, haber görselsiz gönderiliyor: %s", hata)
     mesaj_gonder(metin(1500), butonlar)
+    return "yazi"
 
 
 def steam_uyari_gonder(u: dict) -> None:

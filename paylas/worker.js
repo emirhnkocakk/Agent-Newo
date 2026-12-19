@@ -61,9 +61,13 @@ async function gorselYukle(env, adres, kurum) {
     },
     body: JSON.stringify({ url: adres, metadata: { name: `gorsel${uzanti}`, organizationId: kurum } }),
   });
+  return yuklemeSonucu(env, r, kurum, "görsel");
+}
+
+async function yuklemeSonucu(env, r, kurum, tur) {
   let s = {};
   try { s = await r.json(); } catch { /* aşağıda hata verilir */ }
-  if (!r.ok || !s.id) throw new Error(`görsel yüklenemedi (${s.error || s.message || "HTTP " + r.status})`);
+  if (!r.ok || !s.id) throw new Error(`${tur} yüklenemedi (${s.error || s.message || "HTTP " + r.status})`);
   for (let i = 0; s.status === "processing" && i < 3; i++) {
     await bekle(5);
     const { assets } = await buffer(env,
@@ -71,15 +75,36 @@ async function gorselYukle(env, adres, kurum) {
         edges { node { id status } } } }`);
     s.status = assets.edges[0]?.node.status ?? "failed";
   }
-  if (s.status !== "ready") throw new Error("görsel hazırlanamadı");
+  if (s.status !== "ready") throw new Error(`${tur} hazırlanamadı`);
   return s.id;
 }
 
-async function xtePaylas(env, metin, gorsel) {
+// Fragmanı Telegram'dan alıp Buffer'a yükler (adreste bot anahtarı olduğu için adres değil dosya gönderilir)
+async function videoYukle(env, dosyaKimligi, kurum) {
+  const { file_path } = await telegram(env, "getFile", { file_id: dosyaKimligi });
+  const d = await fetch(`https://api.telegram.org/file/bot${env.TELEGRAM_BOT_TOKEN}/${file_path}`);
+  if (!d.ok) throw new Error(`video Telegram'dan alınamadı (HTTP ${d.status})`);
+  const veri = await d.arrayBuffer();
+  const r = await fetch("https://uploads.buffer.com/uploads", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.BUFFER_API_KEY}`,
+      "Tus-Resumable": "1.0.0",
+      "Content-Type": "application/offset+octet-stream",
+      "Upload-Length": String(veri.byteLength),
+      "Upload-Metadata": `filename ${btoa("fragman.mp4")},organizationId ${btoa(kurum)}`,
+    },
+    body: veri,
+  });
+  return yuklemeSonucu(env, r, kurum, "video");
+}
+
+async function xtePaylas(env, metin, gorsel, video) {
   const { kanal, kurum } = await xKanali(env);
-  const gorselId = gorsel ? await gorselYukle(env, gorsel, kurum) : null;
+  const ek = video ? `video: { id: ${JSON.stringify(await videoYukle(env, video, kurum))} }`
+    : gorsel ? `image: { id: ${JSON.stringify(await gorselYukle(env, gorsel, kurum))} }` : "";
   const metinJson = JSON.stringify(metin);
-  const ekler = gorselId ? `assets: [{ image: { id: ${JSON.stringify(gorselId)} } }]` : "";
+  const ekler = ek ? `assets: [{ ${ek} }]` : "";
   let sonuc;
   try {
     sonuc = (await buffer(env, `mutation { createPost(input: {
@@ -151,7 +176,7 @@ async function dugmeyeBasildi(env, basis) {
     const metin = taslakBul(mesaj);
     if (!metin) throw new Error("mesajda X taslağı bulunamadı");
     const gorsel = satirlar.flat().find((d) => d.text === GORSEL_DUGMESI)?.url;
-    const durum = await xtePaylas(env, metin, gorsel);
+    const durum = await xtePaylas(env, metin, gorsel, mesaj.video?.file_id);
     await dugmeYaz(durum === "yayinda" ? "✅ X'te paylaşıldı" : "🕓 Buffer'a iletildi", "bitti").catch(() => {});
   } catch (e) {
     if (e.belirsiz) {

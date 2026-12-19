@@ -5,7 +5,7 @@
 Newo şunları yapar:
 
 - **Her saat** 12 oyun haber kaynağını ve SteamCharts'ı tarar. (Listede 13. kaynak olarak GameGPU da var ama site otomatik okumayı engellediği için kapalıdır.)
-- Her yeni oyun haberini **Türkçe başlık, özet ve X taslağı** ile **anında Telegram'a** gönderir. Haber Steam'deki bir oyunla ilgiliyse oyunun resmî görseli de mesaja eklenir; bulunamazsa haber görselsiz gelir. Mesajdaki **"𝕏'te aç"** butonuna dokununca X, metin dolu açılır. Gönder'e siz basarsınız, ücret yoktur.
+- Her yeni oyun haberini **Türkçe başlık, özet ve X taslağı** ile **anında Telegram'a** gönderir. Haber Steam'deki bir oyunla ilgiliyse oyunun resmî görseli de mesaja eklenir; bulunamazsa haber görselsiz gelir. Yeni fragman haberlerine, oyunun Steam'e son 4 günde yüklenmiş resmî fragmanı video olarak eklenir (en fazla 2 dk 18 sn, 720p). Mesajdaki **"𝕏'te aç"** butonuna dokununca X, metin dolu açılır. Gönder'e siz basarsınız, ücret yoktur.
 - Steam'de normal dışı bir hareket olduğunda (ani oyuncu patlaması, listeye yeni giren oyun) anında haber verir.
 - **09:00, 12:00 ve 20:30'da** o dönemin haberlerini **Word raporu** olarak e-postanıza gönderir.
 - **İki günde bir 21:00'de** Telegram'a bir **etkileşim gönderisi** yollar: SteamCharts'ta popüler bir oyunun büyük görseli ve altında takipçilere soru ("Bu akşam ne oynuyorsunuz?" gibi; soru tipleri her seferinde değişir). Görseli kaydedip metinle birlikte X'te paylaşırsınız.
@@ -138,6 +138,7 @@ Newo, GitHub'ın ücretsiz sunucularında **her 30 dakikada bir** kısa bir tur 
    - `test-kaynaklar`: 7. adımdaki çıktıda her kaynağın yanında ✅ görmelisiniz. ❌ varsa o çıktıyı Claude'a gönderin.
    - `test-eposta`: Gelen kutunuza örnek rapor gelmeli.
    - `test-etkilesim`: Telegram'a görselli bir örnek soru gönderisi gelmeli (sayılmaz, asıl takvim bozulmaz).
+   - `test-fragman`: Telegram'a popüler bir oyunun fragmanı video olarak gelmeli.
 
    Bu testler sadece kontrol içindir. Newo'nun 30 dakikada bir kendiliğinden çalışması için bir şey yapmanız gerekmez, o kendiliğinden başlar.
 6. **Bilgisayardaki Newo'yu kapatın:** `OyunHaberAjani.exe` menüsünden **5. Otomatik başlatmayı KAPAT**. Yoksa iki Newo aynı haberleri iki kez gönderir.
@@ -164,6 +165,8 @@ Kurunca Telegram'daki her haberin altında **✅ Paylaş** düğmesi çıkar. Ba
 4. **Bağlayın:** Tarayıcıda Worker adresinizin sonuna `/kur` ekleyip açın. Sayfada "Kurulum tamam" yazmalı.
 5. `GITHUB_YUKLE.bat` ile Newo'yu güncelleyin. Düğme yeni gelen haberlerde çıkar.
 
+`paylas\worker.js` dosyası değişirse yeni halini Cloudflare'de **Edit code** ekranına tekrar yapıştırıp **Deploy** deyin. `GITHUB_YUKLE.bat` bu dosyayı Cloudflare'e göndermez.
+
 Düğme kurulunca `2_telegram_kimlik_bul.bat` çalışmaz (Telegram aynı anda ikisine izin vermez). Bot anahtarını değiştirirseniz Cloudflare'deki kaydı da güncelleyip `/kur` sayfasını yeniden açın.
 
 ---
@@ -177,6 +180,7 @@ Düğme kurulunca `2_telegram_kimlik_bul.bat` çalışmaz (Telegram aynı anda i
 - Aylık yayıncı listesinin günü ve kaç yayıncı olacağı (`aylik_yayinci_raporu`)
 - Steam uyarı eşikleri (yüzde artış ve en az oyuncu sayısı)
 - X taslaklarının üslubu (`tweet_uslubu`)
+- Fragman videoları (`fragman`): açık/kapalı ve fragmanın en fazla kaç günlük olacağı
 - Etkileşim gönderisi (`etkilesim`): açık/kapalı, kaç günde bir, saat, üslup ve seçilmesin istediğiniz oyunlar (`haric`)
 - Kaynak eklemek ya da çıkarmak (`kaynaklar` listesi). Bir kaynağı geçici olarak kapatmak için altına `aktif: false` satırını ekleyin.
 - Model: taslakları beğenmezseniz `claude-haiku-5-5` yerine `claude-sonnet-5-5` yazın. Daha kaliteli yazar ama yaklaşık 5–10 kat pahalıdır.

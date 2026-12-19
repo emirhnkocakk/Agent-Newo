@@ -25,7 +25,7 @@ def ad_normal(ad: str) -> str:
     return " ".join(ROMEN.get(k, k) for k in re.findall(r"[a-z0-9]+", ad))
 
 
-def _steam_kimlikleri(oyun: str) -> list[str]:
+def steam_kimlikleri(oyun: str) -> list[str]:
     """Adı BİREBİR eşleşen Steam kayıtları. Benzer adlar alınmaz: yanlış oyunun görseli gitmesin."""
     hedef = ad_normal(oyun)
     if hedef not in _kimlikler:
@@ -41,7 +41,7 @@ def haber_gorseli(oyun: str | None) -> str | None:
     if not oyun or not ad_normal(oyun) or _hata >= EN_FAZLA_HATA:
         return None
     try:
-        for kimlik in _steam_kimlikleri(oyun):
+        for kimlik in steam_kimlikleri(oyun):
             bilgi = steam_bilgisi(kimlik)
             if bilgi:
                 _hata = 0

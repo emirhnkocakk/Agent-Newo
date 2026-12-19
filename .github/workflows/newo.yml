@@ -20,6 +20,7 @@ on:
           - test-telegram
           - test-eposta
           - test-etkilesim
+          - test-fragman
           - rapor
 
 permissions:

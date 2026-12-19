@@ -79,7 +79,8 @@ CREATE TABLE IF NOT EXISTS haberler (
     telegram INTEGER DEFAULT 0,
     raporlandi INTEGER DEFAULT 0,
     deneme INTEGER DEFAULT 0,
-    oyun TEXT                     -- haberin konusu olan oyun (görsel bulmak için)
+    oyun TEXT,                    -- haberin konusu olan oyun (görsel bulmak için)
+    fragman INTEGER DEFAULT 0     -- 1: yeni fragman haberi (video eklenir)
 );
 CREATE INDEX IF NOT EXISTS ix_haber_durum ON haberler(durum);
 CREATE INDEX IF NOT EXISTS ix_haber_kaynak ON haberler(kaynak);
@@ -115,9 +116,11 @@ def db() -> sqlite3.Connection:
     baglanti.row_factory = sqlite3.Row
     baglanti.executescript(SEMA)
     # Eski hafıza dosyalarında sonradan eklenen sütun yoktur
-    if "oyun" not in {s["name"] for s in baglanti.execute("PRAGMA table_info(haberler)")}:
-        baglanti.execute("ALTER TABLE haberler ADD COLUMN oyun TEXT")
-        baglanti.commit()
+    sutunlar = {s["name"] for s in baglanti.execute("PRAGMA table_info(haberler)")}
+    for ad, tur in (("oyun", "TEXT"), ("fragman", "INTEGER DEFAULT 0")):
+        if ad not in sutunlar:
+            baglanti.execute(f"ALTER TABLE haberler ADD COLUMN {ad} {tur}")
+            baglanti.commit()
     return baglanti
 
 

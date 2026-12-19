@@ -29,6 +29,7 @@ Metin çok kısaysa başlıktan çıkarılabilecek kadarını yaz.
 5. "tekrar_id": Bu haber, "SON HABERLER" listesindeki ya da bu gruptaki daha önceki bir haberle \
 AYNI olayı anlatıyorsa onun id'si; değilse null. Aynı oyunla ilgili farklı gelişmeler tekrar değildir.
 6. "oyun": Haberin ana konusu olan TEK oyunun resmî İngilizce tam adı (ör. "Grand Theft Auto VI", "Street Fighter 6"). Kısaltma kullanma. Haber birden çok oyunla, bir şirketle ya da donanımla ilgiliyse veya emin değilsen boş metin ("") yaz.
+7. "fragman": Haberin asıl konusu bu oyunun YENİ yayınlanan bir fragmanı, tanıtım ya da oynanış videosuysa true; başka her durumda false.
 
 oyun_haberi false ise baslik/ozet/tweet/oyun için boş metin ("") yazabilirsin.
 
@@ -36,7 +37,7 @@ X ÜSLUBU:
 {uslup}
 
 ÇIKTI: Sadece geçerli JSON döndür, başka hiçbir şey yazma:
-{{"sonuclar": [{{"id": 1, "oyun_haberi": true, "baslik": "...", "ozet": "...", "tweet": "...", "tekrar_id": null, "oyun": "..."}}]}}"""
+{{"sonuclar": [{{"id": 1, "oyun_haberi": true, "baslik": "...", "ozet": "...", "tweet": "...", "tekrar_id": null, "oyun": "...", "fragman": false}}]}}"""
 
 
 # Claude'un yanıtı bu şemaya uymak ZORUNDA (structured outputs): bozuk/yarım JSON gelmez.
@@ -55,8 +56,10 @@ SEMA = {
                     "tweet": {"type": "string"},
                     "tekrar_id": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
                     "oyun": {"type": "string"},
+                    "fragman": {"type": "boolean"},
                 },
-                "required": ["id", "oyun_haberi", "baslik", "ozet", "tweet", "tekrar_id", "oyun"],
+                "required": ["id", "oyun_haberi", "baslik", "ozet", "tweet", "tekrar_id", "oyun",
+                             "fragman"],
                 "additionalProperties": False,
             },
         },

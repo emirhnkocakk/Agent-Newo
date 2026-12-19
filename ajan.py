@@ -11,17 +11,21 @@ Kullanım:
     python ajan.py test-telegram    Telegram'a deneme mesajı gönderir
     python ajan.py test-eposta      Deneme raporu e-postası gönderir
     python ajan.py test-etkilesim   Şimdi bir etkileşim (soru) gönderisi hazırlayıp Telegram'a yollar
+    python ajan.py test-fragman     Popüler bir oyunun fragmanını deneme olarak Telegram'a yollar
     python ajan.py telegram-kimlik  Telegram sohbet kimliğinizi (CHAT_ID) bulur
 """
 from __future__ import annotations
 
 import socket
 import sys
+import tempfile
 import time
 import calendar
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import etkilesim
+import fragman
 import gorsel
 import kaynaklar as kyn
 import rapor as rpr
@@ -155,22 +159,25 @@ def bekleyenleri_isle(con, ayar) -> int:
                     con.execute("UPDATE haberler SET durum='tekrar', tekrar_id=?, baslik=? WHERE id=?",
                                 (tekrar, s.get("baslik"), r["id"]))
                     continue
-            con.execute("UPDATE haberler SET durum='islendi', baslik=?, ozet=?, tweet=?, oyun=? WHERE id=?",
+            con.execute("UPDATE haberler SET durum='islendi', baslik=?, ozet=?, tweet=?, oyun=?, fragman=? WHERE id=?",
                         (s.get("baslik") or r["baslik_orj"], s.get("ozet", ""), s.get("tweet", ""),
-                         s.get("oyun", ""), r["id"]))
+                         s.get("oyun", ""), int(bool(s.get("fragman"))), r["id"]))
         con.commit()
-        gonderilen += telegrama_gonder(con)
+        gonderilen += telegrama_gonder(con, ayar)
     return gonderilen
 
 
-def telegrama_gonder(con) -> int:
+def telegrama_gonder(con, ayar) -> int:
     sayi = 0
     for r in con.execute("SELECT * FROM haberler WHERE durum='islendi' AND telegram=0 ORDER BY id").fetchall():
+        video = fragman.haber_fragmani(r["oyun"], ayar) if r["fragman"] else None
         try:
-            tg.haber_gonder(dict(r), gorsel.haber_gorseli(r["oyun"]))
+            tg.haber_gonder(dict(r), gorsel.haber_gorseli(r["oyun"]), video)
         except Exception as e:
             log.error("Telegram'a gönderilemedi (%s): %s", r["url"], e)
             break
+        finally:
+            fragman.temizle(video)
         con.execute("UPDATE haberler SET telegram=1 WHERE id=?", (r["id"],))
         con.commit()
         sayi += 1
@@ -442,6 +449,25 @@ def test_kaynaklar(ayar) -> None:
     print("\nSonucu Claude'a gönderirseniz ⚠️ / ❌ olanları düzeltebiliriz.")
 
 
+def test_fragman(ayar) -> None:
+    for aday in etkilesim.adaylar(db(), ayar):
+        bilgi = etkilesim.steam_bilgisi(aday["appid"])
+        liste = fragman.steam_fragmanlari(aday["appid"]) if bilgi else []
+        if not liste:
+            continue
+        with tempfile.TemporaryDirectory() as k:
+            video = fragman.videoya_cevir(liste[0]["adres"], Path(k))
+            print(f"Fragman: {bilgi['ad']} — {liste[0]['ad']} ({video.stat().st_size / 1e6:.1f} MB)")
+            gitti = tg.haber_gonder({"baslik": f"Fragman denemesi: {bilgi['ad']}", "kaynak": "Steam",
+                                     "ozet": "Bu bir denemedir. Paylaş'a basarsanız gerçekten X'te yayınlanır.",
+                                     "tweet": f"{bilgi['ad']} 🎮", "url": bilgi["magaza"]}, None, video)
+        if gitti != "video":
+            raise RuntimeError("Telegram videoyu kabul etmedi, mesaj videosuz gitti")
+        print("Telegram'a gönderildi.")
+        return
+    print("Fragmanı olan oyun bulunamadı.")
+
+
 def test_yapay_zeka(ayar) -> None:
     for k in ayar["kaynaklar"]:
         if k.get("tur") == "rss":
@@ -607,6 +633,8 @@ def komutu_calistir(komut: str) -> None:
         test_kaynaklar(ayar)
     elif komut == "test-yapay-zeka":
         test_yapay_zeka(ayar)
+    elif komut == "test-fragman":
+        test_fragman(ayar)
     elif komut == "test-etkilesim":
         sonuc = etkilesim.gonder(db(), ayar, kaydet=False)
         print(f"Etkileşim gönderisi Telegram'a yollandı.\nOyun : {sonuc['oyun']['ad']}\n"

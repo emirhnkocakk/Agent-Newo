@@ -55,6 +55,11 @@ etkilesim:
   uslup: |
     Takipçilere "siz" diye hitap et. Kısa, net, az detaylı; okuyanda bir his uyandırsın.
 
+# Fragman: yeni fragman haberlerine oyunun Steam'deki resmî videosu eklenir
+fragman:
+  aktif: true
+  en_fazla_gun: 4           # Steam'e bundan önce yüklenmiş fragmanlar kullanılmaz (eski video gitmesin)
+
 # Yapay zekâ (Claude) ayarları
 yapay_zeka:
   model: claude-haiku-5-5       # Taslak kalitesi yetmezse: claude-sonnet-5-5
