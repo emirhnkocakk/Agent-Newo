@@ -209,7 +209,7 @@ def tara(con, ayar) -> None:
     log.info("=== Tarama başladı ===")
     yeni = kaynaklari_tara(con, ayar)
     gonderilen = bekleyenleri_isle(con, ayar)
-    gonderilen += telegrama_gonder(con)  # önceki taramadan kalan gönderilmemişler
+    gonderilen += telegrama_gonder(con, ayar)  # önceki taramadan kalan gönderilmemişler
     steam_kontrol(con, ayar)
     eski_kayitlari_temizle(con)
     meta_yaz(con, "son_tarama", iso(simdi()))
