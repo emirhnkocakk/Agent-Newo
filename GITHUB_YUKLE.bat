@@ -15,8 +15,8 @@ if errorlevel 1 (
 
 if not exist ".git" git init -b main >nul
 
-git config user.name >nul 2>nul || git config user.name "Newo"
-git config user.email >nul 2>nul || git config user.email "newo@users.noreply.github.com"
+git config --local user.name "Newo"
+git config --local user.email "161242952+emirhnkocakk@users.noreply.github.com"
 
 git remote get-url origin >nul 2>nul
 if errorlevel 1 (

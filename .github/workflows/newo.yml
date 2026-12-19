@@ -73,9 +73,9 @@ jobs:
         if: always() && (env.KOMUT == 'tek-tur' || env.KOMUT == 'rapor')
         env:
           GIT_AUTHOR_NAME: Newo
-          GIT_AUTHOR_EMAIL: newo@users.noreply.github.com
+          GIT_AUTHOR_EMAIL: 161242952+emirhnkocakk@users.noreply.github.com
           GIT_COMMITTER_NAME: Newo
-          GIT_COMMITTER_EMAIL: newo@users.noreply.github.com
+          GIT_COMMITTER_EMAIL: 161242952+emirhnkocakk@users.noreply.github.com
         run: |
           [ -f veri/ajan.db ] || { echo "Kaydedilecek hafıza yok."; exit 0; }
           # Geçmiş biriktirmeden tek bir commit olarak saklanır (depo şişmesin)

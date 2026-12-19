@@ -1,14 +1,14 @@
 # Newo — Oyun Haber Ajanı · Kurulum Rehberi (Windows)
 
-**Newo**, bilgisayarınızda yerel olarak çalışan, Türkçe oyun haberleri sayfası için editör asistanlığı yapan bir yapay zekâ ajanıdır. Simgesi `simge\` klasöründedir (`newo_avatar.png` dosyasını Telegram botunuzun profil fotoğrafı yapabilirsiniz: BotFather → `/setuserpic`).
+**Newo**, bilgisayarınızda ya da GitHub'da çalışan, Türkçe oyun haberleri sayfası için editör asistanlığı yapan bir yapay zekâ ajanıdır. Simgesi `simge\` klasöründedir (`newo_avatar.png` dosyasını Telegram botunuzun profil fotoğrafı yapabilirsiniz: BotFather → `/setuserpic`).
 
 Newo şunları yapar:
 
 - **Her saat** 12 oyun haber kaynağını ve SteamCharts'ı tarar. (Listede 13. kaynak olarak GameGPU da var ama site otomatik okumayı engellediği için kapalıdır.)
-- Her yeni oyun haberini **Türkçe başlık, özet ve X taslağı** ile **anında Telegram'a** gönderir. Haber Steam'deki bir oyunla ilgiliyse oyunun resmî görseli de mesaja eklenir; bulunamazsa haber görselsiz gelir. Yeni fragman haberlerine, oyunun Steam'e son 4 günde yüklenmiş resmî fragmanı video olarak eklenir (en fazla 2 dk 18 sn, 720p). Mesajdaki **"𝕏'te aç"** butonuna dokununca X, metin dolu açılır. Gönder'e siz basarsınız, ücret yoktur.
+- Her yeni oyun haberini **Türkçe başlık, özet ve X taslağı** ile **anında Telegram'a** gönderir. Haber Steam'deki bir oyunla ilgiliyse oyunun resmî görseli de mesaja eklenir; bulunamazsa haber görselsiz gelir. Yeni fragman haberlerine, oyunun Steam'e son 4 günde yüklenmiş resmî fragmanı video olarak eklenir (en fazla 2 dk 18 sn, 720p). Mesajdaki **"𝕏'te aç"** butonuna dokununca X, metin dolu açılır. Gönder'e siz basarsınız, ücret yoktur. Gönderinin sonunda kaynağın adı yazar, örneğin (📰 PC Gamer).
 - Steam'de normal dışı bir hareket olduğunda (ani oyuncu patlaması, listeye yeni giren oyun) anında haber verir.
 - **09:00, 12:00 ve 20:30'da** o dönemin haberlerini **Word raporu** olarak e-postanıza gönderir.
-- **İki günde bir 21:00'de** Telegram'a bir **etkileşim gönderisi** yollar: SteamCharts'ta popüler bir oyunun büyük görseli ve altında takipçilere soru ("Bu akşam ne oynuyorsunuz?" gibi; soru tipleri her seferinde değişir). Görseli kaydedip metinle birlikte X'te paylaşırsınız.
+- **İki günde bir 21:00'de** Telegram'a bir **etkileşim gönderisi** yollar: SteamCharts'ta popüler bir oyunun büyük görseli ve altında takipçilere soru ("Bu akşam ne oynuyorsunuz?" gibi; soru tipleri her seferinde değişir). **✅ Paylaş** düğmesi kuruluysa (10. bölüm) tek tıkla X'te yayınlanır.
 - **Pazar 20:30** raporuna **haftanın en çok oynanan 5 Steam oyununu** ekler.
 - **Her ayın 30'unda** (Şubat'ta ayın son günü) 20:30 raporuna **Streams Charts'tan son 30 günün en çok izlenen 10 Türk yayıncısını** ekler. Bu liste ayrıca X taslağıyla birlikte Telegram'a da gelir.
   > ⏸️ Bu özellik şu an **kapalı**: Streams Charts, Cloudflare bot korumasıyla otomatik okumayı engelliyor. Site engeli kaldırırsa `ayarlar.yaml` içinde `aylik_yayinci_raporu` altındaki `aktif: false` satırını `true` yapmanız yeterli.
