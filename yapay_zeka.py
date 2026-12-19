@@ -24,8 +24,9 @@ başlaması gibi duyurular ise haberdir (true).
 Türk okuru için yazılmış başlık. Oyun, şirket ve ürün adlarını çevirme.
 3. "ozet": 2-3 cümlelik Türkçe özet. SADECE verilen metindeki bilgileri kullan, bilgi uydurma. \
 Metin çok kısaysa başlıktan çıkarılabilecek kadarını yaz.
-4. "tweet": Aşağıdaki üsluba uygun Türkçe X gönderisi. En fazla 240 karakter. Link EKLEME \
-(link otomatik eklenecek).
+4. "tweet": Aşağıdaki üsluba uygun Türkçe X gönderisi. En fazla 240 karakter. Link ekleme, \
+haberi aldığımız sitenin adını da yazma ("PC Gamer'a göre", "Kaynak: ..." gibi). Puan haberlerinde \
+Metacritic / OpenCritic adı geçebilir.
 5. "tekrar_id": Bu haber, "SON HABERLER" listesindeki ya da bu gruptaki daha önceki bir haberle \
 AYNI olayı anlatıyorsa onun id'si; değilse null. Aynı oyunla ilgili farklı gelişmeler tekrar değildir.
 6. "oyun": Haberin ana konusu olan TEK oyunun resmî İngilizce tam adı (ör. "Grand Theft Auto VI", "Street Fighter 6"). Kısaltma kullanma. Haber birden çok oyunla, bir şirketle ya da donanımla ilgiliyse veya emin değilsen boş metin ("") yaz.

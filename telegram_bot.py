@@ -34,11 +34,6 @@ def x_paylas_linki(metin: str) -> str:
     return "https://x.com/intent/post?text=" + quote(metin, safe="")
 
 
-def tweet_tam(tweet: str, url: str | None) -> str:
-    tweet = (tweet or "").strip()
-    return f"{tweet}\n\n{url}" if url else tweet
-
-
 _paylas_acik: bool | None = None
 
 
@@ -113,13 +108,13 @@ def haber_gonder(h: dict, gorsel: str | None = None, video=None) -> str:
 
     Nasıl gönderildiğini döndürür: "video", "gorsel" ya da "yazi"."""
     def e(s): return html.escape(s or "", quote=False)
-    tam = tweet_tam(h["tweet"], h["url"])
+    tam = (h["tweet"] or "").strip()  # X'e link gitmez; kaynak sadece bu mesajda ve "Habere git" düğmesinde
     ozet = h["ozet"] or ""
 
     def metin(ozet_siniri: int) -> str:
         kisa = ozet if len(ozet) <= ozet_siniri else ozet[:max(0, ozet_siniri - 1)].rstrip() + "…"
         return (f"📰 <b>{e(h['baslik'])}</b>\n"
-                f"<i>{e(h['kaynak'])}</i>\n\n"
+                f"<i>Kaynak: {e(h['kaynak'])}</i>\n\n"
                 f"{e(kisa)}\n\n"
                 f"✍️ <b>X taslağı:</b>\n{e(tam)}")
 
@@ -127,7 +122,7 @@ def haber_gonder(h: dict, gorsel: str | None = None, video=None) -> str:
                                    {"text": "Habere git", "url": h["url"]}]]
     if gorsel or video:
         # Medya altı yazı en fazla 1024 karakter: yer kalmazsa özet kısalır, X taslağı kısalmaz
-        kalan = 960 - len(h["baslik"] or "") - len(h["kaynak"] or "") - len(tam)
+        kalan = 950 - len(h["baslik"] or "") - len(h["kaynak"] or "") - len(tam)
         if kalan >= 0 and video:
             try:
                 _video_gonder(video, metin(kalan), butonlar)
