@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 import time
 from urllib.parse import quote
 
@@ -32,6 +33,13 @@ def _cagir(metot: str, **veri):
 
 def x_paylas_linki(metin: str) -> str:
     return "https://x.com/intent/post?text=" + quote(metin, safe="")
+
+
+def tweet_kaynakli(tweet: str, kaynak: str) -> str:
+    """Gönderinin sonuna kaynağı ekler: (📰 PC Gamer)"""
+    # Ayarlardaki ad bölüm de içerebilir: "IGN Türkiye (PC)" -> "IGN Türkiye", "Webtekno Oyun" -> "Webtekno"
+    ad = re.sub(r"\s*\([^)]*\)\s*$|\s+Oyun$", "", kaynak or "").strip()
+    return f"{(tweet or '').strip()}\n\n(📰 {ad})" if ad else (tweet or "").strip()
 
 
 _paylas_acik: bool | None = None
@@ -108,7 +116,7 @@ def haber_gonder(h: dict, gorsel: str | None = None, video=None) -> str:
 
     Nasıl gönderildiğini döndürür: "video", "gorsel" ya da "yazi"."""
     def e(s): return html.escape(s or "", quote=False)
-    tam = (h["tweet"] or "").strip()  # X'e link gitmez; kaynak sadece bu mesajda ve "Habere git" düğmesinde
+    tam = tweet_kaynakli(h["tweet"], h["kaynak"])  # X'e link gitmez, sadece kaynağın adı gider
     ozet = h["ozet"] or ""
 
     def metin(ozet_siniri: int) -> str:

@@ -25,7 +25,7 @@ Türk okuru için yazılmış başlık. Oyun, şirket ve ürün adlarını çevi
 3. "ozet": 2-3 cümlelik Türkçe özet. SADECE verilen metindeki bilgileri kullan, bilgi uydurma. \
 Metin çok kısaysa başlıktan çıkarılabilecek kadarını yaz.
 4. "tweet": Aşağıdaki üsluba uygun Türkçe X gönderisi. En fazla 240 karakter. Link ekleme, \
-haberi aldığımız sitenin adını da yazma ("PC Gamer'a göre", "Kaynak: ..." gibi). Puan haberlerinde \
+haberi aldığımız sitenin adını da yazma ("PC Gamer'a göre", "Kaynak: ..." gibi; sona otomatik eklenecek). Puan haberlerinde \
 Metacritic / OpenCritic adı geçebilir.
 5. "tekrar_id": Bu haber, "SON HABERLER" listesindeki ya da bu gruptaki daha önceki bir haberle \
 AYNI olayı anlatıyorsa onun id'si; değilse null. Aynı oyunla ilgili farklı gelişmeler tekrar değildir.
