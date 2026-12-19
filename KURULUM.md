@@ -5,7 +5,7 @@
 Newo şunları yapar:
 
 - **Her saat** 12 oyun haber kaynağını ve SteamCharts'ı tarar. (Listede 13. kaynak olarak GameGPU da var ama site otomatik okumayı engellediği için kapalıdır.)
-- Her yeni oyun haberini **Türkçe başlık, özet ve X taslağı** ile **anında Telegram'a** gönderir. Haber Steam'deki bir oyunla ilgiliyse oyunun resmî görseli de mesaja eklenir; bulunamazsa haber görselsiz gelir. Mesajdaki **"𝕏'te paylaş"** butonuna dokununca X, metin dolu açılır. Gönder'e siz basarsınız, ücret yoktur.
+- Her yeni oyun haberini **Türkçe başlık, özet ve X taslağı** ile **anında Telegram'a** gönderir. Haber Steam'deki bir oyunla ilgiliyse oyunun resmî görseli de mesaja eklenir; bulunamazsa haber görselsiz gelir. Mesajdaki **"𝕏'te aç"** butonuna dokununca X, metin dolu açılır. Gönder'e siz basarsınız, ücret yoktur.
 - Steam'de normal dışı bir hareket olduğunda (ani oyuncu patlaması, listeye yeni giren oyun) anında haber verir.
 - **09:00, 12:00 ve 20:30'da** o dönemin haberlerini **Word raporu** olarak e-postanıza gönderir.
 - **İki günde bir 21:00'de** Telegram'a bir **etkileşim gönderisi** yollar: SteamCharts'ta popüler bir oyunun büyük görseli ve altında takipçilere soru ("Bu akşam ne oynuyorsunuz?" gibi; soru tipleri her seferinde değişir). Görseli kaydedip metinle birlikte X'te paylaşırsınız.
@@ -151,6 +151,20 @@ Bundan sonra hiçbir şey yapmanız gerekmez. İlk turda sitelerdeki mevcut habe
 - **Newo'nun hafızası** (hangi haberleri gördüğü) depoda `newo-veri` adlı ayrı bir dalda saklanır. Bu dalı silmeyin. Silerseniz Newo sıfırdan başlar.
 - **Durdurmak:** Actions → Newo → sağ üstte **⋯ → Disable workflow**.
 - GitHub, 60 gün boyunca hiçbir hareket olmayan depolarda zamanlanmış görevleri kapatabilir. Newo her turda hafızasını kaydettiği için bu normalde olmaz. Olursa GitHub e-posta gönderir, Actions sekmesinden tekrar **Enable** demeniz yeter.
+
+---
+
+## 10. Tek tıkla X'te paylaşma (isteğe bağlı)
+
+Kurunca Telegram'daki her haberin altında **✅ Paylaş** düğmesi çıkar. Basınca gönderi, metni ve varsa görseliyle X'te yayınlanır. Haber X'e Buffer üzerinden gider; düğmeyi Cloudflare'deki küçük bir servis dinler (`paylas\worker.js`).
+
+1. **Buffer anahtarı:** buffer.com'da X hesabınızı bağlayın. **Settings → API** bölümünde anahtar oluşturun. İzinler: `posts:read`, `posts:write`, `account:read`, `assets:read`, `assets:write`.
+2. **Cloudflare servisi:** dash.cloudflare.com'da ücretsiz hesap açın. **Workers** bölümünde `newo-paylas` adlı yeni bir Worker oluşturup yayınlayın. **Edit code** deyin, içindeki her şeyi silip `paylas\worker.js` dosyasının tamamını yapıştırın ve **Deploy** deyin.
+3. **Gizli bilgiler:** Worker'ın **Settings → Variables and Secrets** bölümüne tür olarak **Secret** seçip üç kayıt ekleyin ve yayınlayın: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `BUFFER_API_KEY`.
+4. **Bağlayın:** Tarayıcıda Worker adresinizin sonuna `/kur` ekleyip açın. Sayfada "Kurulum tamam" yazmalı.
+5. `GITHUB_YUKLE.bat` ile Newo'yu güncelleyin. Düğme yeni gelen haberlerde çıkar.
+
+Düğme kurulunca `2_telegram_kimlik_bul.bat` çalışmaz (Telegram aynı anda ikisine izin vermez). Bot anahtarını değiştirirseniz Cloudflare'deki kaydı da güncelleyip `/kur` sayfasını yeniden açın.
 
 ---
 

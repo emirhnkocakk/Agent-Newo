@@ -38,6 +38,22 @@ def tweet_tam(tweet: str, url: str | None) -> str:
     return f"{tweet}\n\n{url}" if url else tweet
 
 
+_paylas_acik: bool | None = None
+
+
+def paylas_satiri() -> list[list[dict]]:
+    """Tek tıkla paylaşma düğmesi. Sadece Cloudflare servisi (paylas/worker.js) kuruluysa eklenir:
+    servis kendini Telegram'a webhook olarak kaydeder, kurulu değilse düğme boşuna görünmez."""
+    global _paylas_acik
+    if _paylas_acik is None:
+        try:
+            _paylas_acik = bool(_cagir("getWebhookInfo").get("url"))
+        except Exception as e:
+            log.info("Paylaş düğmesi durumu okunamadı: %s", e)
+            return []
+    return [[{"text": "✅ Paylaş", "callback_data": "paylas"}]] if _paylas_acik else []
+
+
 def mesaj_gonder(metin: str, butonlar: list[list[dict]] | None = None) -> None:
     veri = {
         "chat_id": gizli("TELEGRAM_CHAT_ID"),
@@ -85,8 +101,8 @@ def haber_gonder(h: dict, gorsel: str | None = None) -> None:
                 f"{e(kisa)}\n\n"
                 f"✍️ <b>X taslağı:</b>\n{e(tam)}")
 
-    butonlar = [[{"text": "𝕏'te paylaş", "url": x_paylas_linki(tam)},
-                 {"text": "Habere git", "url": h["url"]}]]
+    butonlar = paylas_satiri() + [[{"text": "𝕏'te aç", "url": x_paylas_linki(tam)},
+                                   {"text": "Habere git", "url": h["url"]}]]
     if gorsel:
         # Fotoğraf altı yazı en fazla 1024 karakter: yer kalmazsa özet kısalır, X taslağı kısalmaz
         kalan = 960 - len(h["baslik"] or "") - len(h["kaynak"] or "") - len(tam)
@@ -106,8 +122,8 @@ def steam_uyari_gonder(u: dict) -> None:
     def e(s): return html.escape(s or "", quote=False)
     link = f"https://steamcharts.com/app/{u['appid']}"
     metin = f"🎮 <b>Steam hareketi</b>\n\n{e(u['mesaj'])}\n\n✍️ <b>X taslağı:</b>\n{e(u['tweet'])}"
-    butonlar = [[{"text": "𝕏'te paylaş", "url": x_paylas_linki(u["tweet"])},
-                 {"text": "SteamCharts", "url": link}]]
+    butonlar = paylas_satiri() + [[{"text": "𝕏'te aç", "url": x_paylas_linki(u["tweet"])},
+                                   {"text": "SteamCharts", "url": link}]]
     mesaj_gonder(metin, butonlar)
 
 
@@ -115,10 +131,9 @@ def etkilesim_gonder(oyun: dict, tweet: str) -> None:
     """Oyun görselini, altında X taslağı olan bir fotoğraf mesajı olarak gönderir."""
     def e(s): return html.escape(s or "", quote=False)
     aciklama = (f"💬 <b>Etkileşim gönderisi</b> · {e(oyun['ad'])}\n\n"
-                f"✍️ <b>X taslağı:</b>\n{e(tweet)}\n\n"
-                f"<i>Görseli kaydedip gönderiye ekleyin.</i>")
-    butonlar = [[{"text": "𝕏'te paylaş", "url": x_paylas_linki(tweet)},
-                 {"text": "Görseli tam boy aç", "url": oyun["gorsel"]}]]
+                f"✍️ <b>X taslağı:</b>\n{e(tweet)}")
+    butonlar = paylas_satiri() + [[{"text": "𝕏'te aç", "url": x_paylas_linki(tweet)},
+                                   {"text": "Görseli tam boy aç", "url": oyun["gorsel"]}]]
     _cagir("sendPhoto", chat_id=gizli("TELEGRAM_CHAT_ID"), photo=oyun["gorsel"],
            caption=aciklama[:1024], parse_mode="HTML", reply_markup={"inline_keyboard": butonlar})
     time.sleep(1.2)
